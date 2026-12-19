@@ -2,6 +2,21 @@ import SwiftUI
 import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var signalSources: [DispatchSourceSignal] = []
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Clean up on kill / Ctrl-C / logout too, not just a normal Quit.
+        for sig in [SIGTERM, SIGINT, SIGHUP] {
+            signal(sig, SIG_IGN)
+            let src = DispatchSource.makeSignalSource(signal: sig, queue: .main)
+            src.setEventHandler {
+                MainActor.assumeIsolated { TunnelManager.shared.terminateAllNow() }
+                exit(0)
+            }
+            src.resume()
+            signalSources.append(src)
+        }
+    }
     func applicationWillTerminate(_ notification: Notification) {
         MainActor.assumeIsolated { TunnelManager.shared.terminateAllNow() }
     }

@@ -27,7 +27,7 @@ struct MenuView: View {
                     openWindow(id: "main")
                     NSApp.activate(ignoringOtherApps: true)
                 }
-                Button("Quit") { NSApp.terminate(nil) }
+                Button("Quit") { m.terminateAllNow(); NSApp.terminate(nil) }
             }
             .padding(10)
         }

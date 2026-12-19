@@ -21,7 +21,30 @@ final class TunnelManager: ObservableObject {
         return dir.appendingPathComponent("config.json")
     }()
 
-    init() { load() }
+    init() {
+        load()
+        reapOrphans()
+    }
+
+    /// ssh tunnels left behind by a previous run that was force-quit or crashed.
+    /// They carry our exact argument signature and have been adopted by launchd (ppid 1).
+    private func reapOrphans() {
+        let ps = Process()
+        ps.executableURL = URL(fileURLWithPath: "/bin/ps")
+        ps.arguments = ["-axo", "pid=,ppid=,command="]
+        let out = Pipe()
+        ps.standardOutput = out
+        guard (try? ps.run()) != nil else { return }
+        let data = out.fileHandleForReading.readDataToEndOfFile()
+        ps.waitUntilExit()
+        let signature = "/usr/bin/ssh -N -o ExitOnForwardFailure=yes -o BatchMode=yes"
+        for line in String(decoding: data, as: UTF8.self).split(separator: "\n") {
+            let parts = line.split(separator: " ", maxSplits: 2, omittingEmptySubsequences: true)
+            guard parts.count == 3, parts[1] == "1", parts[2].hasPrefix(signature),
+                  let pid = Int32(parts[0]) else { continue }
+            kill(pid, SIGTERM)
+        }
+    }
 
     // MARK: Persistence
 
