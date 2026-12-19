@@ -24,9 +24,7 @@ struct TunnelKingApp: App {
         MenuBarExtra {
             MenuView().environmentObject(manager)
         } label: {
-            Image(systemName: manager.anyActive
-                  ? "point.3.filled.connected.trianglepath.dotted"
-                  : "point.3.connected.trianglepath.dotted")
+            Image(systemName: manager.anyActive ? "baseball.fill" : "baseball")
         }
         .menuBarExtraStyle(.window)
     }

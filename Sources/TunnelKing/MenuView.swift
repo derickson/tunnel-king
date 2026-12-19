@@ -11,7 +11,7 @@ struct MenuView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(m.profiles) { p in ProfileSection(profile: p) }
                     if m.profiles.isEmpty {
-                        Text("No setups yet. Open the window to add one.")
+                        Text("No setups yet. Open the window to dig the first one.")
                             .foregroundStyle(.secondary).font(.callout)
                     }
                 }
