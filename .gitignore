@@ -1,0 +1,19 @@
+.build/
+build/
+*.app
+.DS_Store
+
+# Personal / tooling files: never commit
+graft/
+.claude/
+CLAUDE.md
+.env
+.env.*
+*.pem
+*.key
+*.p12
+id_*
+*.pub
+config.json
+*.local
+*.local.*
